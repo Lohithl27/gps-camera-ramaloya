@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}"
 SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"; BT="$SDK/build-tools/35.0.0"; JAR="$SDK/platforms/android-35/android.jar"
-VERSION_CODE="${VERSION_CODE:-3}"; VERSION_NAME="${VERSION_NAME:-1.2-trial}"
+VERSION_CODE="${VERSION_CODE:-4}"; VERSION_NAME="${VERSION_NAME:-1.3}"
 OUT="${OUT:-../GPS-Camera-RAMALOYA-$VERSION_NAME.apk}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/assets" "$T/classes" "$T/dex" signing

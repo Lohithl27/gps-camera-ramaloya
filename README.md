@@ -17,7 +17,7 @@ Or open this link on your phone: **[Download GPS-Camera-RAMALOYA.apk](https://gi
 3. Tap **Install**, then open **GPS Camera**.
 4. Allow the camera and your **precise** location.
 
-Needs Android 8 or newer. The app is for Android only and does not run on iPhone. This is a trial version, tested so far on one phone with Android 16.
+Needs Android 8 or newer. The app is for Android only and does not run on iPhone. Tested so far on one phone with Android 16.
 
 ## What it does
 
