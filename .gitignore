@@ -1,0 +1,11 @@
+# The private signing key must never be published.
+android/signing/
+*.jks
+*.keystore
+password.txt
+# Shared through GitHub Releases instead.
+*.apk
+*.idsig
+trial/
+.DS_Store
+.claude/

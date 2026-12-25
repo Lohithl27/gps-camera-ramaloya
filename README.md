@@ -1,0 +1,57 @@
+# GPS Camera by RAMALOYA
+
+An Android camera that stamps each photo with a map, address, coordinates, altitude, date and time. No ads and no sign-up.
+
+## Download
+
+Scan this with your phone's camera:
+
+<img src="docs/download-qr.png" width="240" alt="QR code that downloads the GPS Camera app">
+
+Or open this link on your phone: **[Download GPS-Camera-RAMALOYA.apk](https://github.com/Lohithl27/gps-camera-ramaloya/releases/latest/download/GPS-Camera-RAMALOYA.apk)**
+
+### Install
+
+1. Open the downloaded file.
+2. If your phone asks, allow your browser to **install unknown apps**.
+3. Tap **Install**, then open **GPS Camera**.
+4. Allow the camera and your **precise** location.
+
+Needs Android 8 or newer. The app is for Android only and does not run on iPhone. This is a trial version, tested so far on one phone with Android 16.
+
+## What it does
+
+- Stamps the satellite or street map, address with PIN code, latitude, longitude, altitude, date and time
+- Shows on the map which way the camera was facing
+- Tap to focus, brightness slider, flash and front camera
+- Optional note on each photo, such as a site name
+- Small see-through RAMALOYA watermark
+- Saves to the gallery in the "GPS Camera" folder, with the location stored in the photo file
+
+## Privacy
+
+Photos stay on your phone unless you share them. To fill in the stamp, the app sends your coordinates to the phone's address service (Google on most phones), and to Esri or OpenStreetMap for the map picture. It uses Open-Meteo for ground height and OpenStreetMap for the address only when the phone has no answer, or when you choose ground height in Settings.
+
+Each saved photo shows and contains its exact location. Think about that before posting one publicly.
+
+## Project files
+
+| Folder | Contents |
+|---|---|
+| `app/` | The camera screen and stamp. This is also the complete web version, previously hosted on Vercel; any https static host can serve it. |
+| `android/` | The Android app that wraps `app/`, and its build script |
+| `docs/` | The QR code |
+
+### Build the APK
+
+Needs macOS or Linux, Java 17, and Android SDK `platforms;android-35` and `build-tools;35.0.0`.
+
+```bash
+./android/build.sh
+```
+
+The first build creates a signing key in `android/signing/`. Keep that folder private and backed up. An APK signed with a different key cannot update an app that is already installed.
+
+## Credits
+
+Maps: © OpenStreetMap contributors; Esri, Maxar, Earthstar Geographics. Ground height: Open-Meteo.
