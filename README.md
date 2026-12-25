@@ -19,6 +19,24 @@ Or open this link on your phone: **[Download GPS-Camera-RAMALOYA.apk](https://gi
 
 Needs Android 8 or newer. The app is for Android only and does not run on iPhone. Tested so far on one phone with Android 16.
 
+## The app
+
+| Camera | Saved photo | Settings |
+|---|---|---|
+| <img src="docs/images/app-camera.jpg" width="240" alt="Camera screen with the stamp, focus ring and brightness slider"> | <img src="docs/images/app-photo.jpg" width="240" alt="Saved photo with a Share button"> | <img src="docs/images/app-settings.jpg" width="240" alt="Settings for map style, altitude, units and a note"> |
+
+## Sample photos
+
+Satellite map:
+
+<img src="docs/images/sample-portrait.jpg" width="360" alt="Upright sample with a satellite map stamp">
+
+Street map, with a note:
+
+<img src="docs/images/sample-landscape.jpg" width="560" alt="Sideways sample with a street map stamp and a note">
+
+These pictures use a drawn scene and Mysore Palace as the example location.
+
 ## What it does
 
 - Stamps the satellite or street map, address with PIN code, latitude, longitude, altitude, date and time
@@ -40,7 +58,7 @@ Each saved photo shows and contains its exact location. Think about that before 
 |---|---|
 | `app/` | The camera screen and stamp. This is also the complete web version, previously hosted on Vercel; any https static host can serve it. |
 | `android/` | The Android app that wraps `app/`, and its build script |
-| `docs/` | The QR code |
+| `docs/` | The QR code and the pictures on this page |
 
 ### Build the APK
 
