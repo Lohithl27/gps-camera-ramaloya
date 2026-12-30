@@ -65,8 +65,34 @@
       <select name="units"><option value="m">Metres</option><option value="ft">Feet</option></select></label>
     <label>Note on photo (optional)
       <input name="note" maxlength="80" autocomplete="off" placeholder="Site name, job number"></label>
-    <p class="hint" id="dataHint">Photos stay on this phone. Your coordinates are sent to OpenStreetMap, Open-Meteo and, for satellite, Esri to look up the address, height and map.</p>
+    <button type="button" id="openSetup">Watermark and Google key</button>
+    <p class="hint" id="dataHint">Photos stay on this phone. Your coordinates are sent to OpenStreetMap, Open-Meteo and Esri, or Google if you add a key, to look up the address, height and map.</p>
     <button class="primary">Done</button>
+  </form>
+</dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <form>
+    <h2 id="setupTitle">Make it yours</h2>
+    <label>Watermark on your photos
+      <input name="watermark" maxlength="30" autocomplete="off" placeholder="Your name or company"></label>
+    <p class="hint">Leave this empty for no watermark.</p>
+    <label>Your Google Maps key (optional)
+      <input name="googleKey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Starts with AIza"></label>
+    <p class="hint error" id="keyError" role="alert" hidden></p>
+    <p class="hint">With your own key, the map on your photos comes from Google. Without one, the free map is used.</p>
+    <details>
+      <summary>How to get a key</summary>
+      <ol>
+        <li>On a computer, open console.cloud.google.com and sign in with your Google account.</li>
+        <li>Create a project and add a billing account.</li>
+        <li>Turn on <b>Maps Static API</b>.</li>
+        <li>Under Credentials, create an API key and limit it to Maps Static API.</li>
+        <li>Paste the key here.</li>
+      </ol>
+      <p>Accounts billed in India get 70,000 free map pictures a month. Google charges for use above its free limit, so set a daily limit in the console.</p>
+    </details>
+    <p class="hint">Both are saved only on this phone. There is no account or password.</p>
+    <button class="primary" id="setupDone">Continue</button>
   </form>
 </dialog>
 <p id="toast" role="alert" hidden></p>

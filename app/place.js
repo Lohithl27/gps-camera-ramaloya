@@ -1,7 +1,7 @@
 // Address, ground height and map image for a position.
 import { native } from './native.js';
 
-export const CREDIT = { street: '© OpenStreetMap contributors', satellite: 'Esri, Maxar, Earthstar Geographics' };
+const CREDIT = { street: '© OpenStreetMap contributors', satellite: 'Esri, Maxar, Earthstar Geographics' };
 const TILE = {
   street: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
   satellite: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
@@ -58,7 +58,27 @@ const loadTile = src => new Promise((ok, bad) => {
   i.onload = () => ok(i); i.onerror = bad; i.src = src;
 });
 
-export async function getMap({ lat, lon }, style) {
+const googleUrl = ({ lat, lon }, style, key, size) => 'https://maps.googleapis.com/maps/api/staticmap?' + new URLSearchParams({
+  center: `${lat.toFixed(6)},${lon.toFixed(6)}`, zoom: 17, size: `${size}x${size}`, scale: 2,
+  maptype: style === 'satellite' ? 'satellite' : 'roadmap', key,
+});
+
+// Asks Google for one tiny map. Returns '' when the key works, or the reason it does not.
+export async function checkKey(key) {
+  const res = await fetch(googleUrl({ lat: 12.3052, lon: 76.6552 }, 'street', key, 64));
+  return res.ok ? '' : (await res.text()).slice(0, 300) || 'Unknown reason.';
+}
+
+// With the person's own Google key the picture comes from Google, otherwise from the free map tiles.
+export async function getMap(at, style, key) {
+  if (key) {
+    try { return { canvas: await loadTile(googleUrl(at, style, key, 256)), google: true }; }
+    catch { /* wrong key, limit reached or offline: use the free map */ }
+  }
+  return { canvas: await tileMap(at, style), credit: CREDIT[style] };
+}
+
+async function tileMap({ lat, lon }, style) {
   const size = 512, z = 17, n = 2 ** z, rad = lat * Math.PI / 180;
   const left = (lon + 180) / 360 * n * 256 - size / 2;
   const top = (1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * n * 256 - size / 2;

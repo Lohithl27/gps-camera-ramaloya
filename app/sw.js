@@ -1,5 +1,5 @@
 // Keeps the app itself available offline. Always prefers the newest version.
-const CACHE = 'gps-camera-4';
+const CACHE = 'gps-camera-5';
 const FILES = ['./', 'style.css', 'app.js', 'stamp.js', 'exif.js', 'place.js', 'native.js', 'controls.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

@@ -1,8 +1,8 @@
 # GPS Camera by RAMALOYA
 
-An Android camera that stamps each photo with a map, address, coordinates, altitude, date and time. No ads and no sign-up.
+A camera app that stamps each photo with a map, address, coordinates, altitude, date and time. No ads and no sign-up.
 
-## Download
+## Android: download
 
 Scan this with your phone's camera:
 
@@ -17,7 +17,20 @@ Or open this link on your phone: **[Download GPS-Camera-RAMALOYA.apk](https://gi
 3. Tap **Install**, then open **GPS Camera**.
 4. Allow the camera and your **precise** location.
 
-Needs Android 8 or newer. The app is for Android only and does not run on iPhone. Tested so far on one phone with Android 16.
+Needs Android 8 or newer. Tested so far on one phone with Android 16.
+
+## iPhone: use the website
+
+1. Open **[gps-map-camera-taupe.vercel.app](https://gps-map-camera-taupe.vercel.app)** in Safari.
+2. Tap Share, then **Add to Home Screen**, and open it from there.
+3. Allow the camera and your **precise** location.
+4. After taking a photo, tap **Save**, then **Save Image**.
+
+## Your own watermark and Google map
+
+The first time you open the app, type the watermark you want on your photos, or leave it empty for none. You can also paste your own Google Maps key, and the map on your photos then comes from Google. Without a key, the app uses a free map. Change both later in Settings.
+
+To get a key, open [console.cloud.google.com](https://console.cloud.google.com), create a project with a billing account, turn on **Maps Static API**, then create an API key limited to that API. Accounts billed in India get [70,000 free map pictures a month](https://developers.google.com/maps/billing-and-pricing/pricing-india). Google charges for use above its free limit, so set a daily limit in the console. Never share your key.
 
 ## The app
 
@@ -43,12 +56,13 @@ These pictures use a drawn scene and Mysore Palace as the example location.
 - Shows on the map which way the camera was facing
 - Tap to focus, brightness slider, flash and front camera
 - Optional note on each photo, such as a site name
-- Small see-through RAMALOYA watermark
+- Small see-through watermark with your own text
+- Google map with your own key, or a free map without one
 - Saves to the gallery in the "GPS Camera" folder, with the location stored in the photo file
 
 ## Privacy
 
-Photos stay on your phone unless you share them. To fill in the stamp, the app sends your coordinates to the phone's address service (Google on most phones), and to Esri or OpenStreetMap for the map picture. It uses Open-Meteo for ground height and OpenStreetMap for the address only when the phone has no answer, or when you choose ground height in Settings.
+Photos stay on your phone unless you share them. To fill in the stamp, the app sends your coordinates to the phone's address service (Google on most phones), and to Esri, OpenStreetMap or, with your own key, Google for the map picture. Your watermark and key are saved only on your phone. It uses Open-Meteo for ground height and OpenStreetMap for the address only when the phone has no answer, or when you choose ground height in Settings.
 
 Each saved photo shows and contains its exact location. Think about that before posting one publicly.
 
@@ -56,7 +70,7 @@ Each saved photo shows and contains its exact location. Think about that before 
 
 | Folder | Contents |
 |---|---|
-| `app/` | The camera screen and stamp. This is also the complete web version, previously hosted on Vercel; any https static host can serve it. |
+| `app/` | The camera screen and stamp. This is also the complete website, hosted on Vercel. |
 | `android/` | The Android app that wraps `app/`, and its build script |
 | `docs/` | The QR code and the pictures on this page |
 

@@ -1,6 +1,5 @@
 // Draws the location stamp. The live preview and the saved photo share this code.
 const FONT = 'system-ui,-apple-system,Roboto,sans-serif';
-const WATERMARK = 'RAMALOYA';
 
 export function formatDate(d) {
   const p = n => String(n).padStart(2, '0');
@@ -50,14 +49,21 @@ function pin(ctx, x, y, r) {
 }
 
 // Small brand line in the bottom right corner, below the stamp.
-function watermark(ctx, right, baseline, s) {
-  const size = 26 * s, gap = 5 * s;
+function watermark(ctx, text, right, baseline, s, width) {
+  // Joined scripts such as Kannada or Hindi must be drawn whole, so only plain letters are spaced out.
+  const spaced = /^[\x20-\x7e]+$/.test(text), parts = spaced ? [...text].reverse() : [text];
+  let size = 26 * s, gap = spaced ? 5 * s : 0;
   ctx.save();
-  ctx.font = `600 ${size}px ${FONT}`;
+  const measure = () => {
+    ctx.font = `600 ${size}px ${FONT}`;
+    return parts.reduce((n, c) => n + ctx.measureText(c).width + gap, 0);
+  };
+  const full = measure();
+  if (full > width) { size *= width / full; gap *= width / full; measure(); }
   ctx.fillStyle = 'rgba(215,218,220,.72)'; // see-through gray, like phone camera watermarks
   ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 5 * s;
   let x = right;
-  for (const c of [...WATERMARK].reverse()) {
+  for (const c of parts) {
     x -= ctx.measureText(c).width;
     ctx.fillText(c, x, baseline);
     x -= gap;
@@ -109,10 +115,17 @@ export function drawStamp(ctx, W, H, d) {
   ctx.save();
   box(ctx, x, y, mapSize, h, r); ctx.clip();
   ctx.fillStyle = '#d9dfda'; ctx.fillRect(x, y, mapSize, h);
-  if (d.map) ctx.drawImage(d.map, x + (mapSize - h) / 2, y, h, h);
+  if (d.map) {
+    ctx.drawImage(d.map, x + (mapSize - h) / 2, y, h, h);
+    // Google prints its name and credits along the bottom edge; keep that strip whole and visible.
+    if (!d.credit) {
+      const strip = 0.085, k = d.map.width;
+      ctx.drawImage(d.map, 0, k * (1 - strip), k, k * strip, x, y + h - mapSize * strip, mapSize, mapSize * strip);
+    }
+  }
   if (d.heading != null) cone(ctx, x + mapSize / 2, y + h / 2, d.heading, 100 * s);
   pin(ctx, x + mapSize / 2, y + h / 2, 18 * s);
-  if (d.map) {
+  if (d.map && d.credit) {
     ctx.font = `400 ${14 * s}px ${FONT}`;
     ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(x, y + h - 22 * s, mapSize, 22 * s);
     ctx.fillStyle = '#222'; ctx.fillText(d.credit, x + 8 * s, y + h - 6 * s, mapSize - 16 * s);
@@ -128,6 +141,6 @@ export function drawStamp(ctx, W, H, d) {
     ctx.fillText(row.line, tx + pad, ty + row.size);
     ty += row.h;
   }
-  watermark(ctx, W - m, H - m, s);
+  if (d.watermark) watermark(ctx, d.watermark, W - m, H - m, s, W - 2 * m);
   ctx.restore();
 }

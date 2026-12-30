@@ -2,7 +2,7 @@ import { drawStamp, formatDate } from './stamp.js';
 import { addExif } from './exif.js';
 import { native } from './native.js';
 import { cameraControls } from './controls.js';
-import { CREDIT, distance, getAddress, getGround, getMap } from './place.js';
+import { checkKey, distance, getAddress, getGround, getMap } from './place.js';
 
 const $ = id => document.getElementById(id);
 const video = $('video'), overlay = $('overlay');
@@ -11,7 +11,7 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
-const settings = { map: 'satellite', altSource: native ? 'gps' : 'ground', units: 'm', note: '', ...store.get('settings', {}) };
+const settings = { map: 'satellite', altSource: native ? 'gps' : 'ground', units: 'm', note: '', watermark: 'RAMALOYA', googleKey: '', ...store.get('settings', {}) };
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 let running = false, facing = 'environment', stream = null, camRun = 0, watchId = null;
@@ -116,10 +116,10 @@ async function load(key, limit, fetcher, valid = () => true) {
 
 function lookup() {
   if (!fix || !running) return;
-  const style = settings.map;
+  const key = settings.googleKey, style = settings.map + key;
   load('address', 20, getAddress);
   if (settings.altSource === 'ground' || fix.altitude == null) load('ground', 20, async at => ({ value: await getGround(at) }));
-  load('map', 15, async at => ({ canvas: await getMap(at, style), style }), i => i.style === style);
+  load('map', 15, async at => ({ ...await getMap(at, settings.map, key), style }), i => i.style === style);
 }
 
 function altitude() {
@@ -139,7 +139,7 @@ function stampData(date) {
     altitude: !fix ? '' : alt == null ? 'Altitude not available'
       : `Altitude ${settings.units === 'ft' ? Math.round(alt * 3.28084) + ' ft' : Math.round(alt) + ' m'}`,
     date: formatDate(date), note: settings.note.trim(),
-    map: map?.canvas, credit: map && CREDIT[map.style],
+    map: map?.canvas, credit: map?.credit, watermark: settings.watermark,
     // The phone reports where its back points; the front camera looks the other way.
     heading: heading == null ? null : video.classList.contains('mirror') ? heading + 180 : heading,
   };
@@ -272,6 +272,38 @@ form.oninput = e => {
 };
 $('openSettings').onclick = () => $('settings').showModal();
 
+/* ---------- first setup: own watermark and own Google key ---------- */
+const setup = $('setup'), setupForm = setup.querySelector('form'), { watermark: markField, googleKey: keyField } = setupForm.elements;
+function openSetup() {
+  markField.value = settings.watermark; keyField.value = settings.googleKey;
+  $('keyError').hidden = true;
+  if (!setup.open) setup.showModal();
+}
+$('openSetup').onclick = () => { $('settings').close(); openSetup(); };
+setupForm.onsubmit = async e => {
+  e.preventDefault();
+  const key = keyField.value.trim();
+  if (key && key !== settings.googleKey) {
+    $('setupDone').disabled = true; $('setupDone').textContent = 'Checking your key…';
+    // Without internet the key is kept and tried later.
+    const problem = await checkKey(key).catch(() => '');
+    $('setupDone').disabled = false; $('setupDone').textContent = 'Continue';
+    if (problem) {
+      $('keyError').textContent = `Google did not accept this key. ${problem} Correct it, or clear the box to use the free map.`;
+      $('keyError').hidden = false;
+      return keyField.focus();
+    }
+  }
+  settings.watermark = markField.value.trim(); settings.googleKey = key;
+  store.set('settings', settings);
+  tried.map = 0; setup.close();
+};
+setup.onclose = () => { store.set('setup', true); begin(); };
+function begin() {
+  if (running) { lookup(); preview(); }
+  else if (native || store.get('started', false)) start();
+}
+
 // Free the camera in the background and take a fresh location on return.
 document.addEventListener('visibilitychange', () => {
   if (!running) return;
@@ -281,13 +313,14 @@ document.addEventListener('visibilitychange', () => {
 
 if (native) {
   $('altHint').textContent = 'The GPS sensor gives your height above sea level, also in tall buildings. If it has no reading, ground height is used.';
-  $('dataHint').textContent = 'Photos stay on this phone. Your coordinates are sent to Google for the address, to OpenStreetMap or Esri for the map, and to Open-Meteo when ground height is used.';
+  $('dataHint').textContent = 'Photos stay on this phone. Your coordinates are sent to Google for the address, to Google, OpenStreetMap or Esri for the map, and to Open-Meteo when ground height is used.';
   // Back button: close what is open first, then leave the app.
   window.__back = () => {
+    if (setup.open) { setup.close(); return true; }
     if ($('settings').open) { $('settings').close(); return true; }
     if (!$('review').hidden) { closeReview(); return true; }
     return false;
   };
 }
-if (native || store.get('started', false)) start();
+if (store.get('setup', false)) begin(); else openSetup();
 if (!native && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
